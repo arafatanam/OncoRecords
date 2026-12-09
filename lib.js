@@ -60,7 +60,10 @@ export function renderMarkdown(src) {
     s
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-      .replace(/\[(F\d+(?:,\s*F\d+)*)\]/g, (_, ids) => ids.split(/,\s*/).map((id) => `<a class="ref" href="#fact-${id}">${id}</a>`).join(""));
+      .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<em>$2</em>")
+      // [F3], [F3, F7], [F17–F19, F21]: a range becomes one chip linking to its first fact
+      .replace(/\[(F\d+(?:\s*[–-]\s*F\d+)?(?:,\s*F\d+(?:\s*[–-]\s*F\d+)?)*)\]/g, (_, ids) =>
+        ids.split(/,\s*/).map((id) => `<a class="ref" href="#fact-${id.match(/F\d+/)[0]}">${id.replace(/\s/g, "")}</a>`).join(""));
   let html = "";
   let list = null;
   for (const line of escapeHtml(src).split("\n")) {
@@ -69,11 +72,12 @@ export function renderMarkdown(src) {
     if (list && tag !== list) { html += `</${list}>`; list = null; }
     if (li) {
       if (!list) { html += `<${tag}>`; list = tag; }
-      html += `<li>${inline(li[2])}</li>`;
+      html += `<li${tag === "ol" ? ` value="${parseInt(li[1])}"` : ""}>${inline(li[2])}</li>`; // keep the model's numbering across interruptions
       continue;
     }
     const h = line.match(/^(#{1,4})\s+(.*)/);
     if (h) html += `<h4>${inline(h[2])}</h4>`;
+    else if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) html += "<hr>";
     else if (line.trim()) html += `<p>${inline(line)}</p>`;
   }
   if (list) html += `</${list}>`;

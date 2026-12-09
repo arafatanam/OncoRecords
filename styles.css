@@ -88,6 +88,10 @@ a { color: var(--accent); }
 .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
 .typing i:nth-child(2) { animation-delay: 0.2s; }
 .typing i:nth-child(3) { animation-delay: 0.4s; }
+/* After 20s of waiting, say so: Gemini can take a minute or more when it is busy. */
+.typing::after { content: "Gemini is busy, still working…"; margin-left: 8px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; opacity: 0; animation: reveal 0s 20s forwards; }
+@keyframes reveal { to { opacity: 1; } }
+.content hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
 
 /* Extraction card */

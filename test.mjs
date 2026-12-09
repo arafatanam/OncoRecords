@@ -29,4 +29,10 @@ const ctx = recordContext({ name: "X", docs: [{ id: "d", status: "done", title: 
 assert.equal(ctx.documents[0].image, undefined);
 assert.equal(ctx.facts[0].id, "F1");
 
+// Ranges, italics, rules, numbering kept.
+const md = renderMarkdown("x [F17–F19, F21] *BRCA1/2*\n---\n2. b");
+assert.ok(md.includes('<a class="ref" href="#fact-F17">F17–F19</a><a class="ref" href="#fact-F21">F21</a>'), md);
+assert.ok(md.includes("<em>BRCA1/2</em>") && md.includes("<hr>") && md.includes('<li value="2">'), md);
+assert.ok(!renderMarkdown("- a * b").includes("<em>"));
+
 console.log("ok");
