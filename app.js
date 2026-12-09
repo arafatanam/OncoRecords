@@ -46,13 +46,18 @@ async function save(p) {
 async function gemini(body, stream) {
   const { key, model } = settings();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`;
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) });
-  if (!r.ok) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) });
+    if (r.ok) return r;
+    // Overloaded (503) or rate-limited (429) is usually brief: wait 2s, 4s, 8s, 16s before giving up.
+    if ((r.status === 503 || r.status === 429) && attempt < 4) {
+      await new Promise((res) => setTimeout(res, 2000 * 2 ** attempt));
+      continue;
+    }
     let msg = r.statusText;
     try { msg = (await r.json()).error.message; } catch {}
     throw new Error(`Gemini error ${r.status}: ${msg}`);
   }
-  return r;
 }
 
 async function extract(doc, note) {
