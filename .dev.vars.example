@@ -1,4 +1,0 @@
-# Copy to .dev.vars for `npm run preview` (local Cloudflare Worker)
-NEXT_PUBLIC_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR-ANON-KEY
-ANTHROPIC_API_KEY=
