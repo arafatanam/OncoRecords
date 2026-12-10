@@ -59,14 +59,10 @@
   <dialog id="settings" class="dialog">
     <form method="dialog" id="settings-form">
       <h2>Settings &amp; data</h2>
-      <label>Gemini API key
-        <input id="api-key" type="password" autocomplete="off" placeholder="Leave empty for demo mode" />
-      </label>
-      <p class="muted small">Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It is stored only in this browser and sent only to Google.
-        <strong>The free tier lets Google use your data:</strong> use de-identified samples there, and a paid key for real patients.</p>
       <label>Model
         <input id="model" type="text" />
       </label>
+      <p class="muted small">Any Gemini Flash model. <code>gemini-3.5-flash-lite</code> is much faster when Gemini is busy, but less careful.</p>
       <h3>Data on this device</h3>
       <p class="muted small" id="storage-info"></p>
       <div class="row">

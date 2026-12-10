@@ -1,6 +1,6 @@
 // Run: node test.mjs
 import assert from "node:assert/strict";
-import { renderMarkdown, takeSSE, parseJSON, normalizeExtraction, DEMO_EXTRACTION, recordContext } from "./lib.js";
+import { renderMarkdown, takeSSE, parseJSON, normalizeExtraction, recordContext } from "./lib.js";
 
 // Model output must never inject HTML.
 assert.ok(!renderMarkdown('<img src=x onerror=alert(1)> **b**').includes("<img"));
@@ -23,7 +23,6 @@ assert.equal(n.facts.length, 1);
 assert.equal(n.facts[0].confidence, 1);
 assert.equal(n.facts[0].category, "other");
 assert.equal(n.flags[0].message, "check");
-assert.equal(normalizeExtraction(DEMO_EXTRACTION).facts.length, DEMO_EXTRACTION.facts.length);
 
 const ctx = recordContext({ name: "X", docs: [{ id: "d", status: "done", title: "T", image: "big" }], facts: [{ id: "F1", label: "ER", doc_id: "d" }] });
 assert.equal(ctx.documents[0].image, undefined);

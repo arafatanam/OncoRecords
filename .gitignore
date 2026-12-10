@@ -2,3 +2,4 @@
 .impeccable/
 node_modules/
 *.local
+.wrangler/

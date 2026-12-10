@@ -1,0 +1,9 @@
+{
+  "name": "oncorecords-gemini",
+  "main": "index.js",
+  "compatibility_date": "2025-09-01",
+  "vars": {
+    // Sites allowed to call this Worker. The key itself is a secret: `npx wrangler secret put GEMINI_API_KEY`.
+    "ALLOWED_ORIGINS": "https://arafatanam.github.io,http://localhost:8765"
+  }
+}

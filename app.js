@@ -1,6 +1,8 @@
-import { EXTRACTION_SYSTEM, CHAT_SYSTEM, DEMO_EXTRACTION, escapeHtml as esc, renderMarkdown, takeSSE, textOf, parseJSON, normalizeExtraction, recordContext } from "./lib.js";
+import { EXTRACTION_SYSTEM, CHAT_SYSTEM, escapeHtml as esc, renderMarkdown, takeSSE, textOf, parseJSON, normalizeExtraction, recordContext } from "./lib.js";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
+// Cloudflare Worker (worker/) that holds the Gemini key, so the key never reaches this public page.
+const PROXY = "https://oncorecords-gemini.arafatanam.workers.dev";
 const $ = (id) => document.getElementById(id);
 const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
@@ -30,7 +32,8 @@ let patients = [];
 let current = null; // patient object, or null for an unsaved new chat
 let pending = [];   // files attached in the composer
 let busy = false;
-const settings = () => ({ key: localStorage.getItem("gemini_key") || "", model: localStorage.getItem("gemini_model") || DEFAULT_MODEL });
+const settings = () => ({ model: localStorage.getItem("gemini_model") || DEFAULT_MODEL });
+localStorage.removeItem("gemini_key"); // the key now lives only in the Worker; drop any copy left in this browser
 
 function newPatient() {
   return { id: uid(), name: null, age: null, sex: null, mrn: null, phone: null, notes: "", seq: 0, facts: [], docs: [], messages: [], created_at: now(), updated_at: now() };
@@ -44,10 +47,10 @@ async function save(p) {
 
 // ---------- Gemini ----------
 async function gemini(body, stream) {
-  const { key, model } = settings();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`;
+  const { model } = settings();
+  const url = `${PROXY}/v1beta/models/${encodeURIComponent(model)}:${stream ? "streamGenerateContent?alt=sse" : "generateContent"}`;
   for (let attempt = 0; ; attempt++) {
-    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) });
+    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (r.ok) return r;
     // Overloaded (503) or rate-limited (429) is usually brief: wait 2s, 4s, 8s, 16s before giving up.
     if ((r.status === 503 || r.status === 429) && attempt < 4) {
@@ -61,10 +64,6 @@ async function gemini(body, stream) {
 }
 
 async function extract(doc, note) {
-  if (!settings().key) {
-    await new Promise((r) => setTimeout(r, 1200));
-    return normalizeExtraction(DEMO_EXTRACTION);
-  }
   const r = await gemini({
     systemInstruction: { parts: [{ text: EXTRACTION_SYSTEM }] },
     contents: [{ role: "user", parts: [
@@ -77,11 +76,6 @@ async function extract(doc, note) {
 }
 
 async function* chat(p) {
-  if (!settings().key) {
-    const facts = p.facts.slice(0, 12).map((f) => `- **${f.label}**: ${f.value} [${f.id}]`).join("\n");
-    yield `Demo mode: add a Gemini API key in **Settings** to chat for real.\n\nHere is what is on record so far:\n${facts || "- Nothing yet. Attach a prescription or report."}`;
-    return;
-  }
   const contents = p.messages.filter((m) => !m.error && m.text).map((m) => ({ role: m.role, parts: [{ text: m.kind === "extraction" ? `[Read document: ${docById(p, m.doc_id)?.title}] ${m.text}` : m.text }] }));
   const r = await gemini({
     systemInstruction: { parts: [{ text: `${CHAT_SYSTEM}\n\nPATIENT RECORD:\n${JSON.stringify(recordContext(p))}` }] },
@@ -197,7 +191,7 @@ function renderSidebar() {
       </button>
       <button class="del" type="button" data-del="${p.id}" aria-label="Delete ${esc(displayName(p))}">×</button>
     </div>`).join("") || `<p class="muted small pad">No patients yet.</p>`;
-  $("mode-note").textContent = settings().key ? `Model: ${settings().model}` : "Demo mode: no API key set.";
+  $("mode-note").textContent = `Model: ${settings().model}`;
 }
 
 function renderThread() {
@@ -209,7 +203,6 @@ function renderThread() {
         <p class="muted">Photograph a prescription or report. I'll read it, save the patient's details and facts to the record, and you can ask me anything about the case.</p>
         <div class="chips">
           <button type="button" class="chip" data-action="attach">📷 Upload a prescription</button>
-          ${settings().key ? "" : `<button type="button" class="chip" data-action="demo">Try a demo prescription</button>`}
         </div>
       </div>`;
     return;
@@ -361,10 +354,6 @@ $("thread").addEventListener("click", async (e) => {
   if (ask) { $("input").value = ask; return send(); }
   const action = e.target.closest("[data-action]")?.dataset.action;
   if (action === "attach") $("file").click();
-  if (action === "demo") {
-    pending.push(await (await fetch("sample-prescription.svg")).blob().then((b) => new File([b], "sample-prescription.svg", { type: "image/svg+xml" })));
-    send();
-  }
 });
 
 $("record").addEventListener("change", async (e) => {
@@ -387,7 +376,6 @@ $("record").addEventListener("click", async (e) => {
 // Settings and backup
 $("open-settings").addEventListener("click", async () => {
   const s = settings();
-  $("api-key").value = s.key;
   $("model").value = s.model;
   const est = await navigator.storage?.estimate?.();
   $("storage-info").textContent = `${patients.length} patients stored in this browser${est ? ` (${(est.usage / 1e6).toFixed(1)} MB used)` : ""}. Clearing site data deletes them, so export a backup regularly.`;
@@ -395,7 +383,6 @@ $("open-settings").addEventListener("click", async () => {
 });
 $("settings").addEventListener("close", () => {
   if ($("settings").returnValue !== "save") return;
-  localStorage.setItem("gemini_key", $("api-key").value.trim());
   localStorage.setItem("gemini_model", $("model").value.trim() || DEFAULT_MODEL);
   render();
 });

@@ -141,37 +141,3 @@ export function recordContext(p) {
     facts: p.facts.map(({ id, category, label, value, date, source_quote, confidence, alternative_readings, source_kind, doc_id }) => ({ id, category, label, value, date, source_quote, confidence, alternative_readings, source_kind, doc_id })),
   };
 }
-
-// De-identified sample used in demo mode (no API key), so the flow works on the live site at no cost.
-export const DEMO_EXTRACTION = {
-  reply: "Handwritten oncology prescription for a 39-year-old woman with left breast triple-negative cancer, now planned for adjuvant RT after pCR. The RT boost dose reads **10 cGy / 4#**, which is far below any therapeutic boost: please check the original.",
-  patient: { name: "Demo Patient", age: "39", sex: "female", mrn: "DEMO-001", phone: null },
-  document_type: "prescription",
-  handwritten: true,
-  title: "Oncology prescription - RT planning (demo)",
-  report_date: "2026-08-14",
-  institution: "Demo Hospital, Chattogram",
-  facts: [
-    ["diagnosis", "Primary diagnosis", "Left breast carcinoma, triple-negative", "2026-02-03", "Ca left breast (TNBC)", 0.95, [], "noted_on_prescription"],
-    ["histology", "Histology", "Invasive ductal carcinoma, NST, grade 2", "2026-02-03", "IDC NST G-II", 0.95, [], "noted_on_prescription"],
-    ["biomarker", "ER", "Negative (0%)", "2026-02-03", "ER: -ve (0%)", 0.97, [], "noted_on_prescription"],
-    ["biomarker", "PR", "Negative (0%)", "2026-02-03", "PR: -ve (0%)", 0.97, [], "noted_on_prescription"],
-    ["biomarker", "HER2", "Score 0", "2026-02-03", "HER2: 0", 0.95, [], "noted_on_prescription"],
-    ["biomarker", "Ki-67", "70%", "2026-02-03", "Ki-67: 70%", 0.93, [], "noted_on_prescription"],
-    ["biomarker", "BRCA1", "Loss of expression (IHC only)", "2026-02-20", "BRCA1 (IHC): loss", 0.8, [], "noted_on_prescription"],
-    ["staging", "Clinical stage", "cT2 N0-1 M0", "2026-02-10", "cT2 N0-1 M0", 0.88, [], "noted_on_prescription"],
-    ["chemotherapy", "AC", "Doxorubicin + cyclophosphamide x4", "2026-03-01", "AC x 4", 0.9, [], "noted_on_prescription"],
-    ["chemotherapy", "Docetaxel + carboplatin", "x4 cycles", "2026-05-10", "Docetaxel + Carbo x 4", 0.9, [], "noted_on_prescription"],
-    ["surgery", "Surgery", "BCS + axillary clearance", "2026-08-02", "BCS with ALND", 0.92, [], "noted_on_prescription"],
-    ["response", "Pathological response", "pCR (ypT0 ypN0), 0/10 nodes, margins clear", "2026-08-14", "No residual Ca. 0/10 LN. Margins free", 0.93, [], "noted_on_prescription"],
-    ["radiotherapy", "Whole breast RT", "40.05 Gy / 15 fractions", "2026-09-15", "40.05 Gy/15#", 0.93, [], "primary_report"],
-    ["radiotherapy", "Boost", "10 cGy / 4 fractions", "2026-09-15", "Boost 10 cGy/4#", 0.55, ["1000 cGy/4#"], "primary_report"],
-    ["medication", "Ondansetron", "8 mg 1+0+1 when needed", null, "Tab. Onaseron 8mg 1+0+1 prn", 0.85, [], "primary_report"],
-    ["family_history", "Mother", "Liver cancer", null, "Mother: Ca liver", 0.8, [], "primary_report"],
-  ].map(([category, label, value, date, source_quote, confidence, alternative_readings, source_kind]) => ({ category, label, value, date, source_quote, confidence, alternative_readings, source_kind })),
-  legibility_issues: ["Boost dose: '10 cGy' could also read '1000 cGy'."],
-  flags: [
-    { severity: "high", message: "RT boost 10 cGy / 4# is far below any therapeutic dose. Handwritten, alternative reading 1000 cGy. Confirm before treatment." },
-    { severity: "medium", message: "Histology, receptors and pCR are only noted on the prescription. Original HPE/IHC reports are not on file." },
-  ],
-};
