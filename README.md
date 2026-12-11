@@ -12,11 +12,11 @@ A chat-style assistant for oncologists. Photograph a prescription or report, and
 
 ## AI: Google Gemini, through a Cloudflare Worker
 
-The site never holds the API key. It calls a small Cloudflare Worker (`worker/`, live at https://oncorecords-gemini.arafatanam.workers.dev), which keeps the key as a secret and forwards requests to Gemini. It works from any device with no setup.
+The site never holds the API key. It calls a small Cloudflare Worker (`worker/`, live at https://oncorecords.arafatanam.workers.dev), which keeps the key as a secret and forwards requests to Gemini. It works from any device with no setup.
 
 - The Worker only answers requests from the site's address (`ALLOWED_ORIGINS` in `worker/wrangler.jsonc`) and only for Gemini **Flash** models.
 - Anyone who opens the site can use the AI on this key. That address check stops other websites, but someone determined could get around it. **Set a usage or spending limit for the key in Google AI Studio.**
-- Change the key: `cd worker && npx wrangler secret put GEMINI_API_KEY` (or Cloudflare dashboard → Workers → oncorecords-gemini → Settings → Variables and Secrets).
+- Change the key: `cd worker && npx wrangler secret put GEMINI_API_KEY` (or Cloudflare dashboard → Workers → oncorecords → Settings → Variables and Secrets).
 - Redeploy after editing the Worker: `cd worker && npx wrangler deploy`.
 
 The model is chosen in **Settings & data** (default `gemini-3.8-flash`; `gemini-3.5-flash-lite` is much faster when Gemini is busy, but less careful).

@@ -2,7 +2,7 @@ import { EXTRACTION_SYSTEM, CHAT_SYSTEM, escapeHtml as esc, renderMarkdown, take
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
 // Cloudflare Worker (worker/) that holds the Gemini key, so the key never reaches this public page.
-const PROXY = "https://oncorecords-gemini.arafatanam.workers.dev";
+const PROXY = "https://oncorecords.arafatanam.workers.dev";
 const $ = (id) => document.getElementById(id);
 const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
@@ -59,7 +59,7 @@ async function gemini(body, stream) {
     }
     let msg = r.statusText;
     try { msg = (await r.json()).error.message; } catch {}
-    if (/API key not valid/i.test(msg)) msg = "the AI service has no valid API key yet. Add GEMINI_API_KEY to the oncorecords-gemini Worker (see README).";
+    if (/API key not valid/i.test(msg)) msg = "the AI service has no valid API key yet. Add GEMINI_API_KEY to the oncorecords Worker (see README).";
     throw new Error(`Gemini error ${r.status}: ${msg}`);
   }
 }
