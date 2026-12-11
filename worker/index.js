@@ -11,6 +11,8 @@ export default {
 
     if (req.method === "OPTIONS") return new Response(null, { status: allowed ? 204 : 403, headers: cors });
     const url = new URL(req.url);
+    // Someone opened this link in a browser: point them to the app instead of an error.
+    if (req.method === "GET") return new Response(`<!DOCTYPE html><meta charset="utf-8"><title>OncoRecords AI service</title><body style="font-family:system-ui;max-width:520px;margin:15vh auto;padding:0 20px;line-height:1.6"><h1>OncoRecords AI service</h1><p>This is the background service the app uses to talk to Gemini. It is running ${env.GEMINI_API_KEY ? "and has its API key" : "<b>but has no API key yet</b>"}.</p><p><a href="https://arafatanam.github.io/OncoRecords/">Open OncoRecords →</a></p>`, { headers: { "content-type": "text/html; charset=utf-8" } });
     if (!allowed) return Response.json({ error: { message: "Origin not allowed" } }, { status: 403 });
     if (req.method !== "POST" || !ROUTE.test(url.pathname)) return Response.json({ error: { message: "Not found" } }, { status: 404, headers: cors });
 

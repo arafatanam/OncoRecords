@@ -59,6 +59,7 @@ async function gemini(body, stream) {
     }
     let msg = r.statusText;
     try { msg = (await r.json()).error.message; } catch {}
+    if (/API key not valid/i.test(msg)) msg = "the AI service has no valid API key yet. Add GEMINI_API_KEY to the oncorecords-gemini Worker (see README).";
     throw new Error(`Gemini error ${r.status}: ${msg}`);
   }
 }
